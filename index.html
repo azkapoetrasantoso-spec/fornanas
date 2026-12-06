@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ada Sesuatu Untukmu — Buket Mawar Pink</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #2b1022 0%, #160712 55%, #0a0308 100%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #fff0f6;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* ================= COVER PEMBUKA ("ADA SESUATU") ================= */
+    #cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #38122b 0%, #1a0714 60%, #0b0208 100%);
+      transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 1.2s;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #cover-screen.hidden {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-glow {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 105, 180, 0.25) 0%, rgba(255, 20, 147, 0) 70%);
+      filter: blur(25px);
+      animation: pulseGlow 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .cover-card {
+      position: relative;
+      max-width: 440px;
+      width: 100%;
+      padding: 44px 32px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 182, 217, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(255, 130, 190, 0.08);
+    }
+
+    .cover-icon {
+      font-size: 40px;
+      margin-bottom: 16px;
+      display: inline-block;
+      animation: floatIcon 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 14px rgba(255, 110, 180, 0.7));
+    }
+
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 6vw, 3.3rem);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 15%, #ffb3d9 55%, #ff66b2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .cover-subtitle {
+      font-size: 0.95rem;
+      color: rgba(255, 224, 238, 0.75);
+      line-height: 1.6;
+      margin-bottom: 30px;
+      font-weight: 300;
+    }
+
+    .open-btn {
+      padding: 14px 36px;
+      border: none;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #2b091d;
+      background: linear-gradient(135deg, #ffd1e6 0%, #ff85c0 50%, #ff5ca8 100%);
+      box-shadow: 0 10px 28px rgba(255, 92, 168, 0.45);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 34px rgba(255, 92, 168, 0.65);
+    }
+
+    .open-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= OVERLAY TEKS & PEMUTAR MUSIK ================= */
+    #top-caption {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.5s ease 0.6s;
+      z-index: 10;
+      width: 90%;
+    }
+
+    #top-caption.visible {
+      opacity: 1;
+    }
+
+    #top-caption h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-style: italic;
+      font-weight: 600;
+      color: #ffd6e8;
+      text-shadow: 0 2px 18px rgba(255, 105, 180, 0.5);
+    }
+
+    #top-caption p {
+      font-size: 0.8rem;
+      color: rgba(255, 214, 232, 0.68);
+      margin-top: 4px;
+    }
+
+    #music-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      opacity: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(34, 11, 26, 0.68);
+      border: 1px solid rgba(255, 166, 209, 0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+      max-width: 94vw;
+    }
+
+    #music-bar.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .vinyl {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #ff7eb9, #3b0d26, #ff4d9e, #240717, #ff7eb9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 214, 232, 0.5);
+      animation: spinVinyl 6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl.playing {
+      animation-play-state: running;
+    }
+
+    .vinyl::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffd6e8;
+    }
+
+    .song-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .song-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffe3f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 185px;
+    }
+
+    .song-artist {
+      font-size: 0.7rem;
+      color: #ff9ec9;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 133, 192, 0.18);
+      border: 1px solid rgba(255, 166, 209, 0.3);
+      color: #ffe6f2;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 133, 192, 0.34);
+      transform: scale(1.04);
+    }
+
+    #audio-file-input {
+      display: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes spinVinyl {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+
+  <!-- COVER DEPAN -->
+  <div id="cover-screen">
+    <div class="cover-glow"></div>
+    <div class="cover-card">
+      <div class="cover-icon">💌</div>
+      <h1 class="cover-title">gua ada sesuatu nih</h1>
+      <p class="cover-subtitle">
+        Sebuah buket kecil berwarna merah muda dan alunan melodi hangat khusus untukmu.
+      </p>
+      <button class="open-btn" id="btn-open">Buka Sekarang ✨</button>
+    </div>
+  </div>
+
+  <!-- JUDUL HALUS DI ATAS BUKET -->
+  <div id="top-caption">
+    <h1>A Beautiful Flower For Most Beautiful Girl</h1>
+    <p>Semangat yaa, belajarnya nanas.</p>
+  </div>
+
+  <!-- CANVAS BUKET BUNGA -->
+  <canvas id="bouquet-canvas"></canvas>
+
+  <!-- PEMUTAR LAGU -->
+  <div id="music-bar">
+    <div class="vinyl" id="vinyl-disc"></div>
+    <div class="song-info">
+      <span class="song-title" id="track-name">Romansa ke Masa Depan</span>
+      <span class="song-artist" id="track-sub">Ballad Romantis • Instrumen Bawaan</span>
+    </div>
+    <button class="ctrl-btn" id="btn-play-pause">⏸ Jeda</button>
+    <button class="ctrl-btn" id="btn-upload" title="Muat file MP3 dari perangkat">📂 Pilih MP3</button>
+    <button class="ctrl-btn" id="btn-shower">🌸 Kelopak</button>
+    <input type="file" id="audio-file-input" accept="audio/*" />
+  </div>
+
+  <!-- Opsional: Jika kamu menyimpan file MP3 bernama 'romansa-ke-masa-depan.mp3' di folder yang sama, otomatis diputar -->
+  <audio id="bg-audio" src="sliencher-7669080036967795988.mp3" loop preload="auto"></audio>
+
+  <script>
+    /* ============================================================================
+       1. ENGINE AUDIO: LAGU "ROMANSA KE MASA DEPAN" (MP3 + SYNTH BALLAD FALLBACK)
+       ============================================================================ */
+    const bgAudio = document.getElementById('bg-audio');
+    const vinylDisc = document.getElementById('vinyl-disc');
+    const btnPlayPause = document.getElementById('btn-play-pause');
+    const btnUpload = document.getElementById('btn-upload');
+    const fileInput = document.getElementById('audio-file-input');
+    const trackNameEl = document.getElementById('track-name');
+    const trackSubEl = document.getElementById('track-sub');
+
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let isPlaying = false;
+    let usingCustomMp3 = false;
+    let schedulerTimer = null;
+    let barIndex = 0;
+    let nextBarTime = 0;
+    let noiseBuffer = null;
+
+    // Arrangement ballad romantis orisinal: akor Fmaj9 -> Em7 -> Dm9 -> Cmaj9 -> Bbmaj7 -> Csus
+    const BALLAD_TEMPO = 72;
+    const BEAT = 60 / BALLAD_TEMPO;
+    const BAR_LEN = BEAT * 4;
+
+    const balladChords = [
+      { root: 87.31, notes: [174.61, 220.00, 261.63, 329.63, 392.00],
+        melody: [{ t: 0, f: 523.25, d: 1 }, { t: 1, f: 440.00, d: 0.5 }, { t: 1.5, f: 392.00, d: 0.5 }, { t: 2, f: 440.00, d: 2 }] },
+      { root: 82.41, notes: [164.81, 196.00, 246.94, 293.66, 392.00],
+        melody: [{ t: 0, f: 392.00, d: 0.5 }, { t: 0.5, f: 440.00, d: 0.5 }, { t: 1, f: 493.88, d: 1 }, { t: 2, f: 587.33, d: 2 }] },
+      { root: 73.42, notes: [146.83, 174.61, 220.00, 261.63, 329.63],
+        melody: [{ t: 0, f: 523.25, d: 1.5 }, { t: 1.5, f: 493.88, d: 0.5 }, { t: 2, f: 440.00, d: 2 }] },
+      { root: 65.41, notes: [130.81, 196.00, 246.94, 293.66, 329.63],
+        melody: [{ t: 0, f: 392.00, d: 1 }, { t: 1, f: 440.00, d: 0.5 }, { t: 1.5, f: 493.88, d: 0.5 }, { t: 2, f: 523.25, d: 2 }] },
+      { root: 58.27, notes: [116.54, 174.61, 220.00, 261.63, 349.23],
+        melody: [{ t: 0, f: 587.33, d: 1 }, { t: 1, f: 523.25, d: 0.5 }, { t: 1.5, f: 493.88, d: 0.5 }, { t: 2, f: 440.00, d: 2 }] },
+      { root: 65.41, notes: [130.81, 196.00, 233.08, 293.66, 349.23],
+        melody: [{ t: 0, f: 493.88, d: 1 }, { t: 1, f: 523.25, d: 3 }] }
+    ];
+
+    function initAudioSystem() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.85;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        analyser.connect(audioCtx.destination);
+
+        // Hubungkan elemen <audio> ke analyser untuk visualisasi denyut cahaya buket
+        try {
+          const mediaSource = audioCtx.createMediaElementSource(bgAudio);
+          mediaSource.connect(analyser);
+        } catch (e) {
+          // Abaikan jika sudah terhubung
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function ensureNoiseBuffer() {
+      if (noiseBuffer) return noiseBuffer;
+      noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      return noiseBuffer;
+    }
+
+    // Pad piano elektrik hangat sebagai dasar akor
+    function schedulePad(chord, t0) {
+      chord.notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const subOsc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'sine';
+        subOsc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t0 + idx * 0.04);
+        subOsc.frequency.setValueAtTime(freq * 2, t0 + idx * 0.04);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, t0);
+        filter.frequency.exponentialRampToValueAtTime(420, t0 + 2.6);
+
+        const peakGain = idx === 0 ? 0.05 : 0.03;
+        gain.gain.setValueAtTime(0.0001, t0 + idx * 0.04);
+        gain.gain.linearRampToValueAtTime(peakGain, t0 + idx * 0.04 + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t0 + BAR_LEN * 0.95);
+
+        osc.connect(filter);
+        subOsc.connect(filter);
+        filter.connect(gain);
+        gain.connect(analyser);
+
+        osc.start(t0 + idx * 0.04);
+        subOsc.start(t0 + idx * 0.04);
+        osc.stop(t0 + BAR_LEN);
+        subOsc.stop(t0 + BAR_LEN);
+      });
+    }
+
+    // Bass lembut mengikuti akar akor
+    function scheduleBass(chord, t0) {
+      [[0, 2.4], [2.5, 1.4]].forEach(([beat, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(chord.root, t0 + beat * BEAT);
+        gain.gain.setValueAtTime(0.0001, t0 + beat * BEAT);
+        gain.gain.linearRampToValueAtTime(0.085, t0 + beat * BEAT + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t0 + (beat + dur) * BEAT);
+        osc.connect(gain);
+        gain.connect(analyser);
+        osc.start(t0 + beat * BEAT);
+        osc.stop(t0 + (beat + dur) * BEAT + 0.05);
+      });
+    }
+
+    // Petikan arpeggio lembut di atas akor (nada eighth)
+    function scheduleArpeggio(chord, t0) {
+      for (let i = 0; i < 8; i++) {
+        const freq = chord.notes[i % chord.notes.length] * (i % 3 === 2 ? 2 : 1);
+        const t = t0 + i * BEAT * 0.5;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.028, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.55);
+        osc.connect(gain);
+        gain.connect(analyser);
+        osc.start(t);
+        osc.stop(t + 0.6);
+      }
+    }
+
+    // Garis melodi lembut menyanyi di atas progresi
+    function scheduleMelody(chord, t0) {
+      chord.melody.forEach((n) => {
+        const t = t0 + n.t * BEAT;
+        const dur = n.d * BEAT;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.05);
+        gain.gain.setValueAtTime(0.055, t + dur * 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t + dur * 0.98);
+        osc.connect(gain);
+        gain.connect(analyser);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      });
+    }
+
+    // Perkusi ringan: kick lembut & hi-hat halus
+    function scheduleDrums(t0) {
+      [0, 2].forEach((beat) => {
+        const t = t0 + beat * BEAT;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(120, t);
+        osc.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(gain);
+        gain.connect(analyser);
+        osc.start(t);
+        osc.stop(t + 0.2);
+      });
+
+      for (let i = 0; i < 8; i++) {
+        if (i % 2 === 0) continue;
+        const t = t0 + i * BEAT * 0.5;
+        const src = audioCtx.createBufferSource();
+        const hp = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        src.buffer = ensureNoiseBuffer();
+        hp.type = 'highpass';
+        hp.frequency.value = 8000;
+        gain.gain.setValueAtTime(0.016, t);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.06);
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(analyser);
+        src.start(t);
+        src.stop(t + 0.08);
+      }
+    }
+
+    function scheduleBar(idx, t0) {
+      const chord = balladChords[idx % balladChords.length];
+      schedulePad(chord, t0);
+      scheduleBass(chord, t0);
+      scheduleArpeggio(chord, t0);
+      scheduleMelody(chord, t0);
+      scheduleDrums(t0);
+    }
+
+    function playTouchChime(pitchMultiplier = 1) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      const baseFreq = notes[Math.floor(Math.random() * notes.length)] * pitchMultiplier;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0004, now + 1.1);
+
+      osc.connect(gain);
+      gain.connect(analyser);
+      osc.start(now);
+      osc.stop(now + 1.15);
+    }
+
+    // Lookahead scheduler: menjadwalkan bar berikutnya agar tempo tetap stabil
+    function startBalladLoop() {
+      stopBalladLoop();
+      nextBarTime = audioCtx.currentTime + 0.15;
+      schedulerTimer = setInterval(() => {
+        if (!audioCtx || !isPlaying || usingCustomMp3) return;
+        while (nextBarTime < audioCtx.currentTime + 1.6) {
+          scheduleBar(barIndex, nextBarTime);
+          barIndex++;
+          nextBarTime += BAR_LEN;
+        }
+      }, 120);
+    }
+
+    function stopBalladLoop() {
+      if (schedulerTimer) {
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+      }
+    }
+
+    async function startMusic() {
+      initAudioSystem();
+      isPlaying = true;
+      vinylDisc.classList.add('playing');
+      btnPlayPause.textContent = '⏸ Jeda';
+
+      // Coba putar file MP3 jika tersedia; jika tidak ada file lokal, jalankan instrumen ballad bawaan
+      try {
+        await bgAudio.play();
+        usingCustomMp3 = true;
+        trackSubEl.textContent = 'Glenn Fredly • Audio Asli';
+      } catch (err) {
+        usingCustomMp3 = false;
+        trackSubEl.textContent = 'Ballad Romantis • Instrumen Bawaan';
+        startBalladLoop();
+      }
+    }
+
+    function toggleMusic() {
+      initAudioSystem();
+      if (isPlaying) {
+        isPlaying = false;
+        vinylDisc.classList.remove('playing');
+        btnPlayPause.textContent = '▶ Putar';
+        if (usingCustomMp3) bgAudio.pause();
+        stopBalladLoop();
+      } else {
+        isPlaying = true;
+        vinylDisc.classList.add('playing');
+        btnPlayPause.textContent = '⏸ Jeda';
+        if (usingCustomMp3) {
+          bgAudio.play();
+        } else {
+          startBalladLoop();
+        }
+      }
+    }
+
+    btnPlayPause.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+
+    btnUpload.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      initAudioSystem();
+      stopBalladLoop();
+      const url = URL.createObjectURL(file);
+      bgAudio.src = url;
+      usingCustomMp3 = true;
+      isPlaying = true;
+      bgAudio.play();
+      vinylDisc.classList.add('playing');
+      btnPlayPause.textContent = '⏸ Jeda';
+      trackNameEl.textContent = file.name.replace(/\.[^/.]+$/, '');
+      trackSubEl.textContent = 'Glenn Fredly • File Lokal';
+    });
+
+    function getAudioEnergy() {
+      if (!analyser || !freqData || !isPlaying) return 0;
+      analyser.getByteFrequencyData(freqData);
+      let sum = 0;
+      for (let i = 0; i < 16; i++) sum += freqData[i];
+      return sum / (16 * 255); // 0.0 - 1.0
+    }
+
+    /* ============================================================================
+       2. ENGINE FISIKA & RENDER BUKET BUNGA PINK (SMOOTH SPRING-DAMPER ANIMATION)
+       ============================================================================ */
+    const canvas = document.getElementById('bouquet-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // State animasi buket
+    let bouquetRevealed = false;
+    let revealTime = 0;
+    let bouquetSwayAngle = 0;
+    let bouquetSwayVel = 0;
+
+    // Posisi kursor & kecepatan angin interaktif
+    const pointer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
+
+    // Koleksi elemen buket & partikel
+    let blooms = [];
+    let leaves = [];
+    let babyBreaths = [];
+    let floatingPetals = [];
+    let sparkles = [];
+
+    // Palet warna merah muda (Pink dominan)
+    const pinkPalettes = [
+      { outer: '#c9184a', mid: '#ff4d6d', inner: '#ff8fa3', core: '#fff0f3' }, // Deep Rose Pink
+      { outer: '#d63384', mid: '#ff66b2', inner: '#ffb3d9', core: '#fff5fa' }, // Magenta Blush
+      { outer: '#e05780', mid: '#ff85a1', inner: '#ffc2d1', core: '#ffffff' }, // Soft Coral Pink
+      { outer: '#b5179e', mid: '#f72585', inner: '#ff9ebb', core: '#ffe5ec' }, // Vibrant Berry Pink
+      { outer: '#ff5d8f', mid: '#ff97b7', inner: '#ffd6e0', core: '#ffffff' }  // Pastel Sakura Pink
+    ];
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildBouquet();
+    }
+
+    function buildBouquet() {
+      blooms = [];
+      leaves = [];
+      babyBreaths = [];
+
+      const scale = Math.min(width, height) / 760;
+      const radiusX = 165 * Math.max(0.72, scale);
+      const radiusY = 128 * Math.max(0.72, scale);
+
+      // 1. Daun Eucalyptus di sekeliling luar buket
+      const leafAngles = [-2.4, -2.05, -1.75, -1.35, -1.05, -0.7, -2.7, -0.45, 0.35, 2.75];
+      leafAngles.forEach((ang, i) => {
+        const dist = (1.02 + (i % 2) * 0.14);
+        leaves.push({
+          ox: Math.cos(ang) * radiusX * dist,
+          oy: Math.sin(ang) * radiusY * dist - 15 * scale,
+          angle: ang + Math.PI / 2,
+          size: (46 + (i % 3) * 8) * Math.max(0.75, scale),
+          phase: i * 0.7
+        });
+      });
+
+      // 2. Susunan bunga berkumpul membentuk kubah buket (belakang -> tengah -> depan)
+      const layout = [
+        // Baris belakang atas (lengkungan kubah)
+        { nx: -0.78, ny: -0.52, type: 'rose', size: 42, delay: 0.35 },
+        { nx: -0.38, ny: -0.76, type: 'peony', size: 46, delay: 0.25 },
+        { nx:  0.02, ny: -0.84, type: 'rose', size: 48, delay: 0.15 },
+        { nx:  0.42, ny: -0.74, type: 'peony', size: 45, delay: 0.28 },
+        { nx:  0.80, ny: -0.48, type: 'rose', size: 42, delay: 0.38 },
+
+        // Baris tengah-atas
+        { nx: -0.88, ny: -0.08, type: 'sakura', size: 36, delay: 0.45 },
+        { nx: -0.52, ny: -0.32, type: 'rose', size: 52, delay: 0.12 },
+        { nx: -0.14, ny: -0.42, type: 'rose', size: 56, delay: 0.05 },
+        { nx:  0.24, ny: -0.38, type: 'rose', size: 54, delay: 0.08 },
+        { nx:  0.60, ny: -0.26, type: 'rose', size: 49, delay: 0.18 },
+        { nx:  0.88, ny: -0.04, type: 'sakura', size: 36, delay: 0.48 },
+
+        // Pusat buket (mawar utama paling mekar)
+        { nx: -0.66, ny:  0.22, type: 'peony', size: 46, delay: 0.32 },
+        { nx: -0.30, ny:  0.06, type: 'rose', size: 58, delay: 0.02 },
+        { nx:  0.04, ny:  0.02, type: 'rose', size: 64, delay: 0.00 }, // Mawar pusat
+        { nx:  0.38, ny:  0.08, type: 'rose', size: 56, delay: 0.04 },
+        { nx:  0.68, ny:  0.24, type: 'peony', size: 45, delay: 0.34 },
+
+        // Baris depan bawah buket
+        { nx: -0.44, ny:  0.44, type: 'sakura', size: 38, delay: 0.42 },
+        { nx: -0.12, ny:  0.46, type: 'rose', size: 50, delay: 0.16 },
+        { nx:  0.20, ny:  0.44, type: 'rose', size: 49, delay: 0.20 },
+        { nx:  0.48, ny:  0.40, type: 'sakura', size: 37, delay: 0.44 }
+      ];
+
+      layout.forEach((item, idx) => {
+        const palette = pinkPalettes[idx % pinkPalettes.length];
+        blooms.push({
+          ox: item.nx * radiusX,
+          oy: item.ny * radiusY - 22 * scale,
+          type: item.type,
+          baseSize: item.size * Math.max(0.72, scale),
+          palette,
+          delay: item.delay,
+          bloomProgress: 0,
+          angle: 0,
+          angularVel: 0,
+          pulseScale: 1,
+          pulseVel: 0,
+          phase: idx * 0.65,
+          rotationOffset: (idx * 1.1) % (Math.PI * 2)
+        });
+      });
+
+      // 3. Bunga Baby's Breath (titik-titik putih/pink pastel di sela mawar)
+      for (let i = 0; i < 34; i++) {
+        const a = (i / 34) * Math.PI * 2 + (i % 3) * 0.2;
+        const r = 0.35 + (i % 5) * 0.16;
+        babyBreaths.push({
+          ox: Math.cos(a) * radiusX * r,
+          oy: Math.sin(a) * radiusY * r - 20 * scale,
+          r: (2.6 + (i % 3)) * Math.max(0.75, scale),
+          phase: i * 0.5
+        });
+      }
+    }
+
+    function spawnPetal(x, y, burst = false) {
+      const palette = pinkPalettes[Math.floor(Math.random() * pinkPalettes.length)];
+      floatingPetals.push({
+        x: x !== undefined ? x : Math.random() * width,
+        y: y !== undefined ? y : -20,
+        vx: burst ? (Math.random() - 0.5) * 220 : (Math.random() - 0.5) * 35,
+        vy: burst ? (Math.random() - 0.7) * 200 : 38 + Math.random() * 48,
+        size: 7 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 3.5,
+        flipPhase: Math.random() * Math.PI * 2,
+        flipSpeed: 2.2 + Math.random() * 2.5,
+        color1: palette.mid,
+        color2: palette.inner,
+        alpha: 0.92
+      });
+    }
+
+    function initAmbientParticles() {
+      sparkles = [];
+      for (let i = 0; i < 45; i++) {
+        sparkles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.8 + Math.random() * 2.2,
+          speedY: -8 - Math.random() * 14,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // Easing halus untuk animasi mekar
+    function easeOutBack(t) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    /* ================= FUNGSI MENGGAMBAR BAGIAN BUKET ================= */
+
+    // Kertas pembungkus buket bagian belakang
+    function drawBouquetWrapBack(pivotX, pivotY, scale) {
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+
+      // Lembar kertas pastel pink lembut
+      const grad = ctx.createLinearGradient(0, -250 * scale, 0, 140 * scale);
+      grad.addColorStop(0, 'rgba(255, 194, 222, 0.26)');
+      grad.addColorStop(0.6, 'rgba(255, 133, 192, 0.16)');
+      grad.addColorStop(1, 'rgba(255, 105, 180, 0.08)');
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = 'rgba(255, 214, 232, 0.32)';
+      ctx.lineWidth = 1.4;
+
+      // Lipatan kiri
+      ctx.beginPath();
+      ctx.moveTo(0, 125 * scale);
+      ctx.quadraticCurveTo(-185 * scale, -30 * scale, -210 * scale, -185 * scale);
+      ctx.quadraticCurveTo(-105 * scale, -235 * scale, 0, -205 * scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Lipatan kanan
+      ctx.beginPath();
+      ctx.moveTo(0, 125 * scale);
+      ctx.quadraticCurveTo(185 * scale, -30 * scale, 210 * scale, -185 * scale);
+      ctx.quadraticCurveTo(105 * scale, -235 * scale, 0, -205 * scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Tangkai bunga berkumpul ke titik ikatan pita
+    function drawStems(pivotX, pivotY, clusterCenterX, clusterCenterY, scale) {
+      ctx.save();
+      blooms.forEach((b) => {
+        if (b.bloomProgress <= 0.02) return;
+        const bx = clusterCenterX + b.ox;
+        const by = clusterCenterY + b.oy;
+
+        const stemGrad = ctx.createLinearGradient(bx, by, pivotX, pivotY + 115 * scale);
+        stemGrad.addColorStop(0, '#3a6b4c');
+        stemGrad.addColorStop(0.55, '#2b5239');
+        stemGrad.addColorStop(1, '#1d3827');
+
+        ctx.strokeStyle = stemGrad;
+        ctx.lineWidth = 3.2 * scale;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 8 * scale);
+        ctx.quadraticCurveTo(
+          (bx + pivotX) * 0.5,
+          (by + pivotY) * 0.52,
+          pivotX + (bx - clusterCenterX) * 0.05,
+          pivotY + 115 * scale
+        );
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Kertas pembungkus depan & pita satin pink
+    function drawBouquetWrapFrontAndRibbon(pivotX, pivotY, scale, time) {
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+
+      // Lipatan kertas depan transparan
+      const frontGrad = ctx.createLinearGradient(0, -40 * scale, 0, 130 * scale);
+      frontGrad.addColorStop(0, 'rgba(255, 224, 238, 0.22)');
+      frontGrad.addColorStop(1, 'rgba(255, 117, 181, 0.28)');
+
+      ctx.fillStyle = frontGrad;
+      ctx.strokeStyle = 'rgba(255, 224, 238, 0.42)';
+      ctx.lineWidth = 1.3;
+
+      ctx.beginPath();
+      ctx.moveTo(-135 * scale, -35 * scale);
+      ctx.quadraticCurveTo(-50 * scale, 18 * scale, 0, 128 * scale);
+      ctx.quadraticCurveTo(50 * scale, 18 * scale, 135 * scale, -35 * scale);
+      ctx.quadraticCurveTo(0, 8 * scale, -135 * scale, -35 * scale);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pita Satin Pink di ikatan tangkai (y = 38 * scale)
+      const bowY = 36 * scale;
+      const tailWave = Math.sin(time * 2.2) * 5 * scale;
+
+      // Ekor pita kiri & kanan
+      ctx.strokeStyle = '#ff5ca8';
+      ctx.lineWidth = 9 * scale;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(-4 * scale, bowY);
+      ctx.quadraticCurveTo(-28 * scale + tailWave, bowY + 45 * scale, -44 * scale + tailWave * 1.4, bowY + 86 * scale);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(4 * scale, bowY);
+      ctx.quadraticCurveTo(28 * scale + tailWave, bowY + 45 * scale, 44 * scale + tailWave * 1.4, bowY + 86 * scale);
+      ctx.stroke();
+
+      // Simpul kupu-kupu pita
+      const ribbonGrad = ctx.createLinearGradient(-45 * scale, bowY - 20 * scale, 45 * scale, bowY + 20 * scale);
+      ribbonGrad.addColorStop(0, '#ff85c0');
+      ribbonGrad.addColorStop(0.5, '#ff479b');
+      ribbonGrad.addColorStop(1, '#ff85c0');
+      ctx.fillStyle = ribbonGrad;
+
+      // Sayap pita kiri
+      ctx.beginPath();
+      ctx.moveTo(0, bowY);
+      ctx.bezierCurveTo(-48 * scale, bowY - 30 * scale, -54 * scale, bowY + 24 * scale, 0, bowY + 4 * scale);
+      ctx.fill();
+
+      // Sayap pita kanan
+      ctx.beginPath();
+      ctx.moveTo(0, bowY);
+      ctx.bezierCurveTo(48 * scale, bowY - 30 * scale, 54 * scale, bowY + 24 * scale, 0, bowY + 4 * scale);
+      ctx.fill();
+
+      // Simpul tengah pita
+      ctx.fillStyle = '#ffc2df';
+      ctx.beginPath();
+      ctx.roundRect(-8 * scale, bowY - 7 * scale, 16 * scale, 15 * scale, 5 * scale);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Daun Eucalyptus
+    function drawLeaf(x, y, angle, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, -size);
+      grad.addColorStop(0, '#274c37');
+      grad.addColorStop(1, '#528c6a');
+      ctx.fillStyle = grad;
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-size * 0.34, -size * 0.5, 0, -size);
+      ctx.quadraticCurveTo(size * 0.34, -size * 0.5, 0, 0);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(183, 228, 199, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.lineTo(0, -size * 0.85);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Bunga Mawar Spiral Berlapis
+    function drawRose(b, x, y, radius) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(b.angle + b.rotationOffset);
+
+      // Aura cahaya lembut di belakang mawar
+      const glow = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.35);
+      glow.addColorStop(0, 'rgba(255, 110, 180, 0.28)');
+      glow.addColorStop(1, 'rgba(255, 110, 180, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      const layers = [
+        { count: 7, r: radius * 0.98, color: b.palette.outer, rot: 0.0 },
+        { count: 6, r: radius * 0.76, color: b.palette.mid,   rot: 0.45 },
+        { count: 5, r: radius * 0.54, color: b.palette.inner, rot: 0.9 },
+        { count: 4, r: radius * 0.32, color: b.palette.core,  rot: 1.4 }
+      ];
+
+      layers.forEach((layer) => {
+        for (let i = 0; i < layer.count; i++) {
+          const theta = (i / layer.count) * Math.PI * 2 + layer.rot;
+          ctx.save();
+          ctx.rotate(theta);
+
+          ctx.fillStyle = layer.color;
+          ctx.strokeStyle = 'rgba(255, 240, 246, 0.28)';
+          ctx.lineWidth = 0.9;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(
+            -layer.r * 0.68, -layer.r * 0.35,
+            -layer.r * 0.58, -layer.r * 1.05,
+            0, -layer.r
+          );
+          ctx.bezierCurveTo(
+            layer.r * 0.58, -layer.r * 1.05,
+            layer.r * 0.68, -layer.r * 0.35,
+            0, 0
+          );
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // Kuncup spiral tengah
+      ctx.fillStyle = b.palette.outer;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Bunga Peony Rimpel
+    function drawPeony(b, x, y, radius) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(b.angle + b.rotationOffset);
+
+      const rings = [
+        { petals: 10, r: radius * 0.95, color: b.palette.mid },
+        { petals: 8,  r: radius * 0.68, color: b.palette.inner },
+        { petals: 6,  r: radius * 0.42, color: b.palette.core }
+      ];
+
+      rings.forEach((ring, rIdx) => {
+        for (let i = 0; i < ring.petals; i++) {
+          const a = (i / ring.petals) * Math.PI * 2 + rIdx * 0.35;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.fillStyle = ring.color;
+          ctx.beginPath();
+          ctx.ellipse(0, -ring.r * 0.52, ring.r * 0.36, ring.r * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // Benang sari emas lembut
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Bunga Sakura 5 Kelopak
+    function drawSakura(b, x, y, radius) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(b.angle + b.rotationOffset);
+
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        ctx.rotate((i / 5) * Math.PI * 2);
+
+        const grad = ctx.createLinearGradient(0, 0, 0, -radius);
+        grad.addColorStop(0, b.palette.mid);
+        grad.addColorStop(1, '#ffe5ec');
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-radius * 0.42, -radius * 0.55, -radius * 0.14, -radius * 0.98);
+        ctx.lineTo(0, -radius * 0.82); // Lekukan khas kelopak sakura
+        ctx.lineTo(radius * 0.14, -radius * 0.98);
+        ctx.quadraticCurveTo(radius * 0.42, -radius * 0.55, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Benang sari sakura
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ctx.strokeStyle = 'rgba(255, 225, 130, 0.85)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * radius * 0.28, Math.sin(a) * radius * 0.28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * radius * 0.3, Math.sin(a) * radius * 0.3, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /* ================= LOOP ANIMASI UTAMA (60-120 FPS SMOOTH) ================= */
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const time = now * 0.001;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const audioEnergy = getAudioEnergy();
+      const scale = Math.min(width, height) / 760;
+
+      // 1. Cahaya latar lembut yang berdenyut mengikuti lagu
+      const bgGlowRadius = (260 + audioEnergy * 95) * Math.max(0.75, scale);
+      const bgGlow = ctx.createRadialGradient(
+        width * 0.5, height * 0.45, 10,
+        width * 0.5, height * 0.45, bgGlowRadius
+      );
+      bgGlow.addColorStop(0, `rgba(255, 105, 180, ${0.18 + audioEnergy * 0.16})`);
+      bgGlow.addColorStop(1, 'rgba(255, 105, 180, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Partikel bintang debu cahaya melayang lembut
+      sparkles.forEach((s) => {
+        s.y += s.speedY * dt;
+        s.x += Math.sin(time + s.phase) * 8 * dt;
+        if (s.y < -10) {
+          s.y = height + 10;
+          s.x = Math.random() * width;
+        }
+        const alpha = 0.25 + 0.45 * Math.sin(time * 2.2 + s.phase);
+        ctx.fillStyle = `rgba(255, 204, 229, ${Math.max(0, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3. Update & gambar buket jika cover sudah dibuka
+      if (bouquetRevealed) {
+        revealTime += dt;
+
+        // Fisika pegas (spring-damper) untuk goyangan buket keseluruhan
+        const targetWind = Math.sin(time * 1.15) * 0.032 + (pointer.vx * 0.00012);
+        const springK = 14.0;
+        const damping = 4.2;
+        const accel = (targetWind - bouquetSwayAngle) * springK - bouquetSwayVel * damping;
+        bouquetSwayVel += accel * dt;
+        bouquetSwayAngle += bouquetSwayVel * dt;
+        pointer.vx *= 0.9;
+
+        const pivotX = width * 0.5;
+        const pivotY = height * 0.67;
+
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(bouquetSwayAngle);
+        ctx.translate(-pivotX, -pivotY);
+
+        const clusterCenterX = pivotX;
+        const clusterCenterY = pivotY - 175 * Math.max(0.72, scale);
+
+        // Kertas buket belakang
+        drawBouquetWrapBack(pivotX, pivotY, Math.max(0.72, scale));
+
+        // Tangkai bunga
+        drawStems(pivotX, pivotY, clusterCenterX, clusterCenterY, Math.max(0.72, scale));
+
+        // Daun eucalyptus
+        leaves.forEach((lf) => {
+          const sway = Math.sin(time * 1.8 + lf.phase) * 0.06;
+          drawLeaf(clusterCenterX + lf.ox, clusterCenterY + lf.oy, lf.angle + sway, lf.size);
+        });
+
+        // Baby's breath
+        babyBreaths.forEach((bb) => {
+          const pulse = 0.85 + 0.2 * Math.sin(time * 2.5 + bb.phase);
+          ctx.fillStyle = 'rgba(255, 240, 248, 0.85)';
+          ctx.beginPath();
+          ctx.arc(clusterCenterX + bb.ox, clusterCenterY + bb.oy, bb.r * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Kertas pembungkus depan & pita satin pink
+        drawBouquetWrapFrontAndRibbon(pivotX, pivotY, Math.max(0.72, scale), time);
+
+        // Render setiap bunga dalam buket
+        blooms.forEach((b) => {
+          // Progres mekar bertahap
+          const rawT = Math.max(0, Math.min(1, (revealTime - b.delay) / 1.15));
+          b.bloomProgress = easeOutBack(rawT);
+
+          // Fisika pegas tiap kelopak bunga (interaktif saat disentuh / kena kursor)
+          const bx = clusterCenterX + b.ox;
+          const by = clusterCenterY + b.oy;
+          const localWind = Math.sin(time * 1.7 + b.phase) * 0.055;
+
+          const fAccel = (localWind - b.angle) * 22.0 - b.angularVel * 4.5;
+          b.angularVel += fAccel * dt;
+          b.angle += b.angularVel * dt;
+
+          // Denyut halus saat diklik atau mengikuti irama musik
+          const targetPulse = 1 + audioEnergy * 0.08;
+          const pAccel = (targetPulse - b.pulseScale) * 35.0 - b.pulseVel * 6.0;
+          b.pulseVel += pAccel * dt;
+          b.pulseScale += b.pulseVel * dt;
+
+          const currentRadius = b.baseSize * Math.max(0, b.bloomProgress) * b.pulseScale;
+          if (currentRadius <= 0.5) return;
+
+          if (b.type === 'rose') {
+            drawRose(b, bx, by, currentRadius);
+          } else if (b.type === 'peony') {
+            drawPeony(b, bx, by, currentRadius);
+          } else {
+            drawSakura(b, bx, by, currentRadius);
+          }
+        });
+
+        ctx.restore();
+      }
+
+      // 4. Kelopak bunga yang melayang & jatuh lembut
+      for (let i = floatingPetals.length - 1; i >= 0; i--) {
+        const p = floatingPetals[i];
+        p.x += (p.vx + Math.sin(time * 1.5 + p.flipPhase) * 24) * dt;
+        p.y += p.vy * dt;
+        p.vy += 12 * dt; // Gravitasi sangat lembut
+        p.vx *= 0.99;
+        p.rot += p.rotSpeed * dt;
+        p.flipPhase += p.flipSpeed * dt;
+
+        if (p.y > height + 30) {
+          floatingPetals.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(Math.cos(p.flipPhase), 1);
+
+        const pGrad = ctx.createLinearGradient(0, -p.size, 0, p.size);
+        pGrad.addColorStop(0, p.color1);
+        pGrad.addColorStop(1, p.color2);
+        ctx.fillStyle = pGrad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.bezierCurveTo(p.size * 0.8, -p.size * 0.4, p.size * 0.7, p.size * 0.6, 0, p.size);
+        ctx.bezierCurveTo(-p.size * 0.7, p.size * 0.6, -p.size * 0.8, -p.size * 0.4, 0, -p.size);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Jaga agar selalu ada kelopak melayang lembut di latar belakang
+      if (bouquetRevealed && floatingPetals.length < 18 && Math.random() < 0.04) {
+        spawnPetal();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* ============================================================================
+       3. INTERAKTIVITAS PENGGUNA (COVER, SENTUHAN BUNGA, GERAKAN KURSOR)
+       ============================================================================ */
+    const coverScreen = document.getElementById('cover-screen');
+    const btnOpen = document.getElementById('btn-open');
+    const topCaption = document.getElementById('top-caption');
+    const musicBar = document.getElementById('music-bar');
+    const btnShower = document.getElementById('btn-shower');
+
+    function openSurprise() {
+      coverScreen.classList.add('hidden');
+      bouquetRevealed = true;
+      revealTime = 0;
+
+      topCaption.classList.add('visible');
+      musicBar.classList.add('visible');
+
+      startMusic();
+
+      // Taburkan kelopak pembuka
+      for (let i = 0; i < 24; i++) {
+        setTimeout(() => spawnPetal(width * 0.5 + (Math.random() - 0.5) * 260, height * 0.35, true), i * 35);
+      }
+    }
+
+    btnOpen.addEventListener('click', openSurprise);
+
+    btnShower.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playTouchChime(1.2);
+      for (let i = 0; i < 28; i++) {
+        spawnPetal(Math.random() * width, -10 - Math.random() * 80, false);
+      }
+    });
+
+    // Gerakan kursor / jari menggoyangkan buket secara halus
+    window.addEventListener('pointermove', (e) => {
+      if (pointer.active) {
+        pointer.vx = (e.clientX - pointer.x) * 18;
+      }
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+
+      if (!bouquetRevealed) return;
+      const scale = Math.min(width, height) / 760;
+      const clusterCenterX = width * 0.5;
+      const clusterCenterY = height * 0.67 - 175 * Math.max(0.72, scale);
+
+      blooms.forEach((b) => {
+        const bx = clusterCenterX + b.ox;
+        const by = clusterCenterY + b.oy;
+        const dist = Math.hypot(e.clientX - bx, e.clientY - by);
+        if (dist < b.baseSize * 1.3) {
+          b.angularVel += (pointer.vx * 0.0025);
+        }
+      });
+    });
+
+    // Klik / ketuk bunga memicu denyut mekar, percikan kelopak, dan denting nada
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!bouquetRevealed) return;
+      initAudioSystem();
+      playTouchChime(1);
+
+      // Dorongan lembut pada seluruh buket
+      bouquetSwayVel += (e.clientX < width * 0.5 ? -0.35 : 0.35);
+
+      const scale = Math.min(width, height) / 760;
+      const clusterCenterX = width * 0.5;
+      const clusterCenterY = height * 0.67 - 175 * Math.max(0.72, scale);
+
+      blooms.forEach((b) => {
+        const bx = clusterCenterX + b.ox;
+        const by = clusterCenterY + b.oy;
+        const dist = Math.hypot(e.clientX - bx, e.clientY - by);
+        if (dist < 140) {
+          b.pulseVel += 2.2 * (1 - dist / 140);
+          b.angularVel += (Math.random() - 0.5) * 3.0;
+        }
+      });
+
+      for (let i = 0; i < 12; i++) {
+        spawnPetal(e.clientX, e.clientY, true);
+      }
+    });
+
+    window.addEventListener('resize', resize);
+
+    // Inisialisasi awal
+    resize();
+    initAmbientParticles();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
